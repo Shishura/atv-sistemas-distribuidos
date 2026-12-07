@@ -1,0 +1,24 @@
+{
+  "name": "smart-farm-v2",
+  "version": "2.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "talhao": "node dist/talhao.js",
+    "gateway": "node dist/gateway.js",
+    "medias": "node dist/medias.js",
+    "anomalias": "node dist/anomalias.js",
+    "fog": "node dist/fog.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.0",
+    "@grpc/proto-loader": "^0.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

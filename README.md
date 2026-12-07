@@ -5,7 +5,7 @@ Projeto acadêmico de simulação de uma rede de sensores IoT com gateway e micr
 | Pasta | Objetivo | Estado |
 | --- | --- | --- |
 | [`v1/`](v1/README.md) | Simulação com sensores, gateway e microsserviço usando sockets TCP. | Implementada; leituras, lotes pendentes e histórico ficam em memória RAM. |
-| `v2/` | Espaço reservado para a próxima atividade. | Vazia por enquanto. |
+| [`v2/`](v2/README.md) | Smart Farm com médias por talhão, Fog e serviços gRPC. | Médias e alertas gravados em SQLite na Fog. |
 
 ## Executar a v1
 
@@ -19,4 +19,8 @@ npm run build
 
 Consulte [`v1/README.md`](v1/README.md) para os comandos completos de execução, os parâmetros e o exemplo em rede local. Para iniciar microsserviço, sensores e gateway, use terminais separados, todos dentro de `v1/`.
 
-Cada versão terá seu próprio código, `package.json`, arquivo de lock, configuração TypeScript e README. O diretório `v2/` será preenchido quando essa atividade começar. Os dados da v1 existem apenas durante a execução e se perdem quando o gateway é encerrado.
+Cada versão tem seu próprio código, dependências e README. Os dados da v1 existem apenas durante a execução e se perdem quando o gateway é encerrado.
+
+## Executar a v2
+
+Entre em `v2/`, execute `npm install` e `npm run build` e siga os comandos da demonstração no [README da v2](v2/README.md).

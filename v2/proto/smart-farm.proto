@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package smartfarm;
+
+service ServicoMedias {
+  rpc Calcular (Lote) returns (Medias);
+}
+
+service ServicoAnomalias {
+  rpc Analisar (Medicao) returns (Analise);
+}
+
+message Medidas {
+  double temperaturaC = 1;
+  double umidadePercentual = 2;
+  double chuvaMmPorHora = 3;
+}
+
+message Lote {
+  repeated Medidas leituras = 1;
+}
+
+message Medias {
+  double temperaturaMediaC = 1;
+  double umidadeMediaPercentual = 2;
+  double chuvaMediaMmPorHora = 3;
+}
+
+message Medicao {
+  double umidadeMediaPercentual = 1;
+}
+
+message Alerta {
+  string codigo = 1;
+  string mensagem = 2;
+}
+
+message Analise {
+  Alerta alerta = 1;
+}
