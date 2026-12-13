@@ -7,10 +7,9 @@ export interface Lote {
   leituras: Medidas[];
 }
 
-export interface Medicao {
+export interface Medicao extends Medias {
   gatewayId: string;
   talhaoId: string;
-  umidadeMediaPercentual: number;
 }
 
 export interface Atuacao {
@@ -25,7 +24,7 @@ export interface ComandoIrrigacao {
 }
 
 export interface Analise {
-  alerta?: Alerta;
+  alertas: Alerta[];
   atuacao?: Atuacao;
 }
 
@@ -36,7 +35,7 @@ type Servico<T> = {
   new (destino: string, credenciais: grpc.ChannelCredentials): grpc.Client & T;
 };
 
-const definicao = loadSync(join(__dirname, '..', 'proto', 'smart-farm.proto'));
+const definicao = loadSync(join(__dirname, '..', '..', 'proto', 'smart-farm.proto'), { arrays: true });
 const pacote = grpc.loadPackageDefinition(definicao).smartfarm as unknown as {
   ServicoMedias: Servico<{ calcular: Metodo<Lote, Medias> }>;
   ServicoAnomalias: Servico<{ analisar: Metodo<Medicao, Analise> }>;

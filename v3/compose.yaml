@@ -33,58 +33,64 @@ services:
 
   medias:
     <<: *aplicacao
-    command: ["dist/medias.js"]
+    command: ["dist/edge/medias.js"]
 
   atuador:
     <<: *aplicacao
-    command: ["dist/atuador.js"]
+    command: ["dist/edge/atuador.js"]
 
   anomalias:
     <<: *aplicacao
-    command: ["dist/anomalias.js", "--actuator", "atuador:5002"]
+    command: ["dist/fog/anomalias.js", "--actuator", "atuador:5002"]
     depends_on: [atuador]
 
   t1:
     <<: *aplicacao
-    command: ["dist/talhao.js", "--id", "T1", "--interval-ms", "2000", "--umidade-fixa", "25"]
+    command: ["dist/edge/talhao.js", "--id", "T1", "--interval-ms", "2000", "--temperatura-fixa", "24", "--umidade-fixa", "25", "--chuva-fixa", "0"]
 
   t2:
     <<: *aplicacao
-    command: ["dist/talhao.js", "--id", "T2", "--interval-ms", "2000", "--umidade-fixa", "65"]
+    command: ["dist/edge/talhao.js", "--id", "T2", "--interval-ms", "2000", "--temperatura-fixa", "36", "--umidade-fixa", "65", "--chuva-fixa", "0"]
 
   t3:
     <<: *aplicacao
-    command: ["dist/talhao.js", "--id", "T3", "--interval-ms", "2000", "--umidade-fixa", "60"]
+    command: ["dist/edge/talhao.js", "--id", "T3", "--interval-ms", "2000", "--temperatura-fixa", "24", "--umidade-fixa", "60", "--chuva-fixa", "22"]
 
   g1:
     <<: *aplicacao
-    command: ["dist/gateway.js", "--id", "G1", "--plots", "t1:4001,t2:4001", "--average", "medias:5000", "--window-ms", "10000"]
+    command: ["dist/edge/gateway.js", "--id", "G1", "--plots", "t1:4001,t2:4001", "--average", "medias:5000", "--window-ms", "10000"]
     depends_on: [t1, t2, medias]
 
   g2:
     <<: *aplicacao
-    command: ["dist/gateway.js", "--id", "G2", "--plots", "t3:4001", "--average", "medias:5000", "--window-ms", "10000"]
+    command: ["dist/edge/gateway.js", "--id", "G2", "--plots", "t3:4001", "--average", "medias:5000", "--window-ms", "10000"]
     depends_on: [t3, medias]
 
   fog:
     <<: *aplicacao
-    command: ["dist/fog.js", "--gateways", "g1:6001,g2:6001", "--anomaly", "anomalias:5001", "--kafka", "kafka:29092"]
+    command: ["dist/fog/fog.js", "--gateways", "g1:6001,g2:6001", "--anomaly", "anomalias:5001", "--kafka", "kafka:29092"]
     ports:
       - "7000:7000"
     volumes:
       - dados-fog:/app/data
     depends_on: [g1, g2, anomalias]
 
-  nuvem:
+  ingestao:
     <<: *aplicacao
-    command: ["dist/nuvem.js", "--kafka", "kafka:29092"]
-    ports:
-      - "8080:8080"
+    command: ["dist/nuvem/ingestao.js", "--kafka", "kafka:29092"]
     volumes:
       - dados-nuvem:/app/data
     depends_on:
       kafka:
         condition: service_healthy
+
+  api:
+    <<: *aplicacao
+    command: ["dist/nuvem/api.js"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - dados-nuvem:/app/data
 
 volumes:
   dados-kafka:

@@ -7,13 +7,14 @@
   },
   "scripts": {
     "build": "tsc",
-    "talhao": "node dist/talhao.js",
-    "gateway": "node dist/gateway.js",
-    "medias": "node dist/medias.js",
-    "anomalias": "node dist/anomalias.js",
-    "atuador": "node dist/atuador.js",
-    "fog": "node dist/fog.js",
-    "nuvem": "node dist/nuvem.js"
+    "talhao": "node dist/edge/talhao.js",
+    "gateway": "node dist/edge/gateway.js",
+    "medias": "node dist/edge/medias.js",
+    "anomalias": "node dist/fog/anomalias.js",
+    "atuador": "node dist/edge/atuador.js",
+    "fog": "node dist/fog/fog.js",
+    "ingestao": "node dist/nuvem/ingestao.js",
+    "api": "node dist/nuvem/api.js"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.0",

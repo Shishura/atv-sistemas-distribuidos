@@ -1,10 +1,10 @@
 import { credentials } from '@grpc/grpc-js';
 import { createServer, type Socket } from 'node:net';
 import { parseArgs } from 'node:util';
-import { endereco, executar, inteiro, listaEnderecos, obrigatorio } from './config';
-import { ehLeitura, enviarJson, receberJson, saoMedias, type Leitura, type ResumoJanela } from './protocolo';
-import { chamar, ServicoMedias } from './rpc';
-import { conectarTcp } from './tcp';
+import { endereco, executar, inteiro, listaEnderecos, obrigatorio } from '../compartilhado/config';
+import { ehLeitura, enviarJson, receberJson, saoMedias, type Leitura, type ResumoJanela } from '../compartilhado/protocolo';
+import { chamar, ServicoMedias } from '../compartilhado/rpc';
+import { conectarTcp } from '../compartilhado/tcp';
 
 interface LoteTalhao {
   talhaoId: string;

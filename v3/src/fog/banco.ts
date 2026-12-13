@@ -1,15 +1,12 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { EventoJanela } from './eventos';
-import type { ResumoJanela } from './protocolo';
-import type { Analise } from './rpc';
+import type { EventoJanela } from '../compartilhado/eventos';
+import type { Alerta, ResumoJanela } from '../compartilhado/protocolo';
+import type { Analise, Medicao } from '../compartilhado/rpc';
 
-interface MedicaoPendente {
+interface MedicaoPendente extends Medicao {
   id: number;
-  gatewayId: string;
-  talhaoId: string;
-  umidadeMediaPercentual: number;
 }
 
 interface LinhaJanela {
@@ -26,7 +23,7 @@ interface LinhaJanela {
 }
 
 function evento(linha: LinhaJanela): EventoJanela {
-  const analise: Analise = linha.analise ? JSON.parse(linha.analise) as Analise : {};
+  const analise: Partial<Analise> & { alerta?: Alerta } = linha.analise ? JSON.parse(linha.analise) : {};
   return {
     eventoId: JSON.stringify([linha.gateway_id, linha.talhao_id, linha.inicio_janela, linha.fim_janela]),
     gatewayId: linha.gateway_id,
@@ -37,7 +34,8 @@ function evento(linha: LinhaJanela): EventoJanela {
     temperaturaMediaC: linha.temperatura_c,
     umidadeMediaPercentual: linha.umidade_percentual,
     chuvaMediaMmPorHora: linha.chuva_mm_por_hora,
-    ...analise,
+    alertas: analise.alertas ?? (analise.alerta ? [analise.alerta] : []),
+    atuacao: analise.atuacao,
   };
 }
 
@@ -70,7 +68,8 @@ export function abrirBancoFog(caminho: string) {
   `);
   const paraAnalisar = banco.prepare(`
     SELECT id, gateway_id AS gatewayId, talhao_id AS talhaoId,
-           umidade_percentual AS umidadeMediaPercentual
+           temperatura_c AS temperaturaMediaC, umidade_percentual AS umidadeMediaPercentual,
+           chuva_mm_por_hora AS chuvaMediaMmPorHora
     FROM janelas WHERE analise IS NULL ORDER BY id LIMIT 20
   `);
   const salvarAnalise = banco.prepare('UPDATE janelas SET analise = ? WHERE id = ?');

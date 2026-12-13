@@ -31,9 +31,11 @@ message Medias {
 }
 
 message Medicao {
-  double umidadeMediaPercentual = 1;
+  optional double umidadeMediaPercentual = 1;
   string gatewayId = 2;
   string talhaoId = 3;
+  optional double temperaturaMediaC = 4;
+  optional double chuvaMediaMmPorHora = 5;
 }
 
 message Alerta {
@@ -42,8 +44,10 @@ message Alerta {
 }
 
 message Analise {
-  Alerta alerta = 1;
+  reserved 1;
+  reserved "alerta";
   Atuacao atuacao = 2;
+  repeated Alerta alertas = 3;
 }
 
 message ComandoIrrigacao {

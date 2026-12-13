@@ -1,8 +1,8 @@
 import { status, type handleUnaryCall } from '@grpc/grpc-js';
 import { parseArgs } from 'node:util';
-import { executar, inteiro } from './config';
-import { saoMedidas, type Medias } from './protocolo';
-import { iniciarRpc, ServicoMedias, type Lote } from './rpc';
+import { executar, inteiro } from '../compartilhado/config';
+import { saoMedidas, type Medias } from '../compartilhado/protocolo';
+import { iniciarRpc, ServicoMedias, type Lote } from '../compartilhado/rpc';
 
 const calcular: handleUnaryCall<Lote, Medias> = ({ request }, responder) => {
   const { leituras } = request;

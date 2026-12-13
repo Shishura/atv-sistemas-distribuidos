@@ -1,7 +1,7 @@
 import { status, type handleUnaryCall } from '@grpc/grpc-js';
 import { parseArgs } from 'node:util';
-import { executar, inteiro } from './config';
-import { iniciarRpc, ServicoAtuador, type Atuacao, type ComandoIrrigacao } from './rpc';
+import { executar, inteiro } from '../compartilhado/config';
+import { iniciarRpc, ServicoAtuador, type Atuacao, type ComandoIrrigacao } from '../compartilhado/rpc';
 
 const estados = new Map<string, Atuacao['estado']>();
 

@@ -11,7 +11,7 @@ function json(resposta: ServerResponse, status: number, dados: unknown): void {
 }
 
 function paginas(origem: 'fog' | 'nuvem'): Map<string, { tipo: string; conteudo: Buffer }> {
-  const pasta = join(__dirname, '..', 'public');
+  const pasta = join(__dirname, '..', '..', 'public');
   const dashboard = readFileSync(join(pasta, 'index.html'), 'utf8');
   const pagina = (modo: string) => Buffer.from(dashboard.replace('%ORIGEM%', origem).replace('%MODO%', modo));
   return new Map([

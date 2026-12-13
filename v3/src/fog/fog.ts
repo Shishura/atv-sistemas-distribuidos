@@ -1,13 +1,13 @@
 import { credentials } from '@grpc/grpc-js';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { abrirBancoFog } from './banco-fog';
-import { endereco, executar, inteiro, listaEnderecos, obrigatorio } from './config';
-import { servirHistorico } from './http';
-import { clienteKafka, garantirTopico, topico } from './kafka';
-import { ehResumo, receberJson } from './protocolo';
-import { chamar, ServicoAnomalias } from './rpc';
-import { conectarTcp } from './tcp';
+import { abrirBancoFog } from './banco';
+import { endereco, executar, inteiro, listaEnderecos, obrigatorio } from '../compartilhado/config';
+import { servirHistorico } from '../compartilhado/http';
+import { clienteKafka, garantirTopico, topico } from '../compartilhado/kafka';
+import { ehResumo, receberJson } from '../compartilhado/protocolo';
+import { chamar, ServicoAnomalias } from '../compartilhado/rpc';
+import { conectarTcp } from '../compartilhado/tcp';
 
 executar(() => {
   const { values } = parseArgs({ options: {
@@ -40,8 +40,8 @@ executar(() => {
           resultado.atuacao.alterou = resultado.atuacao.alterou === true;
         }
         banco.concluirAnalise(id, resultado);
-        if (resultado.alerta) {
-          console.log(`[Fog] ${medicao.gatewayId}/${medicao.talhaoId}: ${resultado.alerta.mensagem}`);
+        for (const alerta of resultado.alertas) {
+          console.log(`[Fog] ${medicao.gatewayId}/${medicao.talhaoId} ${alerta.codigo}: ${alerta.mensagem}`);
         }
       }
     } catch (erro) {

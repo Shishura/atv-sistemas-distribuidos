@@ -25,7 +25,7 @@ function campos(evento) {
     `${numero.format(evento.temperaturaMediaC)} °C`,
     `${numero.format(evento.umidadeMediaPercentual)}%`,
     `${numero.format(evento.chuvaMediaMmPorHora)} mm/h`,
-    evento.alerta?.mensagem ?? 'Sem alerta',
+    evento.alertas.map((alerta) => alerta.mensagem).join(' · ') || 'Sem alerta',
     evento.atuacao ? `Irrigação ${evento.atuacao.estado}` : 'Sem confirmação',
   ];
 }
@@ -34,7 +34,7 @@ function montarTabela(eventos) {
   const area = elemento('div', undefined, 'tabela');
   const tabela = document.createElement('table');
   const cabecalho = tabela.createTHead().insertRow();
-  for (const titulo of ['Horário', 'Gateway / talhão', 'Temperatura', 'Umidade', 'Chuva', 'Alerta', 'Atuador']) {
+  for (const titulo of ['Horário', 'Gateway / talhão', 'Temperatura', 'Umidade', 'Chuva', 'Alertas', 'Atuador']) {
     const coluna = elemento('th', titulo);
     coluna.scope = 'col';
     cabecalho.append(coluna);
@@ -42,7 +42,7 @@ function montarTabela(eventos) {
   const corpo = tabela.createTBody();
   for (const evento of eventos) {
     const linha = corpo.insertRow();
-    campos(evento).forEach((texto, i) => linha.append(elemento('td', texto, i === 5 && evento.alerta ? 'alerta' : '')));
+    campos(evento).forEach((texto, i) => linha.append(elemento('td', texto, i === 5 && evento.alertas.length ? 'alerta' : '')));
   }
   area.append(tabela);
   return area;
@@ -57,7 +57,7 @@ function montarCartoes(eventos) {
       elemento('h3', origem),
       elemento('p', hora),
       elemento('p', `Temperatura ${temperatura} · Umidade ${umidade} · Chuva ${chuva}`),
-      elemento('p', alerta, evento.alerta ? 'alerta' : ''),
+      elemento('p', alerta, evento.alertas.length ? 'alerta' : ''),
       elemento('p', atuador),
     );
     area.append(cartao);
