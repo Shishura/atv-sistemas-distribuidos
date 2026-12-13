@@ -1,0 +1,27 @@
+{
+  "name": "monitoramento-de-talhoes-v3",
+  "version": "3.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "talhao": "node dist/talhao.js",
+    "gateway": "node dist/gateway.js",
+    "medias": "node dist/medias.js",
+    "anomalias": "node dist/anomalias.js",
+    "atuador": "node dist/atuador.js",
+    "fog": "node dist/fog.js",
+    "nuvem": "node dist/nuvem.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.0",
+    "@grpc/proto-loader": "^0.8.0",
+    "kafkajs": "^2.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

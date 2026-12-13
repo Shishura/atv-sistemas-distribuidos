@@ -1,0 +1,92 @@
+name: monitoramento-talhoes
+
+x-aplicacao: &aplicacao
+  build: .
+  image: monitoramento-talhoes:v3
+  init: true
+
+services:
+  kafka:
+    image: apache/kafka:3.9.2
+    ports:
+      - "${KAFKA_BIND_HOST:-127.0.0.1}:9092:9092"
+    environment:
+      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "REDE://:29092,LABORATORIO://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "REDE://kafka:29092,LABORATORIO://${KAFKA_HOST:-127.0.0.1}:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "REDE:PLAINTEXT,LABORATORIO:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "REDE"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+    volumes:
+      - dados-kafka:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:29092", "--list"]
+      interval: 5s
+      timeout: 8s
+      retries: 15
+
+  medias:
+    <<: *aplicacao
+    command: ["dist/medias.js"]
+
+  atuador:
+    <<: *aplicacao
+    command: ["dist/atuador.js"]
+
+  anomalias:
+    <<: *aplicacao
+    command: ["dist/anomalias.js", "--actuator", "atuador:5002"]
+    depends_on: [atuador]
+
+  t1:
+    <<: *aplicacao
+    command: ["dist/talhao.js", "--id", "T1", "--interval-ms", "2000", "--umidade-fixa", "25"]
+
+  t2:
+    <<: *aplicacao
+    command: ["dist/talhao.js", "--id", "T2", "--interval-ms", "2000", "--umidade-fixa", "65"]
+
+  t3:
+    <<: *aplicacao
+    command: ["dist/talhao.js", "--id", "T3", "--interval-ms", "2000", "--umidade-fixa", "60"]
+
+  g1:
+    <<: *aplicacao
+    command: ["dist/gateway.js", "--id", "G1", "--plots", "t1:4001,t2:4001", "--average", "medias:5000", "--window-ms", "10000"]
+    depends_on: [t1, t2, medias]
+
+  g2:
+    <<: *aplicacao
+    command: ["dist/gateway.js", "--id", "G2", "--plots", "t3:4001", "--average", "medias:5000", "--window-ms", "10000"]
+    depends_on: [t3, medias]
+
+  fog:
+    <<: *aplicacao
+    command: ["dist/fog.js", "--gateways", "g1:6001,g2:6001", "--anomaly", "anomalias:5001", "--kafka", "kafka:29092"]
+    ports:
+      - "7000:7000"
+    volumes:
+      - dados-fog:/app/data
+    depends_on: [g1, g2, anomalias]
+
+  nuvem:
+    <<: *aplicacao
+    command: ["dist/nuvem.js", "--kafka", "kafka:29092"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - dados-nuvem:/app/data
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+volumes:
+  dados-kafka:
+  dados-fog:
+  dados-nuvem:

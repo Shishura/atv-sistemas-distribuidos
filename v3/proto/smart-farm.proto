@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package smartfarm;
+
+service ServicoMedias {
+  rpc Calcular (Lote) returns (Medias);
+}
+
+service ServicoAnomalias {
+  rpc Analisar (Medicao) returns (Analise);
+}
+
+service ServicoAtuador {
+  rpc DefinirIrrigacao (ComandoIrrigacao) returns (Atuacao);
+}
+
+message Medidas {
+  double temperaturaC = 1;
+  double umidadePercentual = 2;
+  double chuvaMmPorHora = 3;
+}
+
+message Lote {
+  repeated Medidas leituras = 1;
+}
+
+message Medias {
+  double temperaturaMediaC = 1;
+  double umidadeMediaPercentual = 2;
+  double chuvaMediaMmPorHora = 3;
+}
+
+message Medicao {
+  double umidadeMediaPercentual = 1;
+  string gatewayId = 2;
+  string talhaoId = 3;
+}
+
+message Alerta {
+  string codigo = 1;
+  string mensagem = 2;
+}
+
+message Analise {
+  Alerta alerta = 1;
+  Atuacao atuacao = 2;
+}
+
+message ComandoIrrigacao {
+  string gatewayId = 1;
+  string talhaoId = 2;
+  // A presença de estado distingue um comando de desligar de uma mensagem vazia.
+  string estado = 3;
+}
+
+message Atuacao {
+  string estado = 1;
+  bool alterou = 2;
+}

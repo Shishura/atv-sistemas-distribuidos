@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoramento de Talhões</title>
+  <link rel="stylesheet" href="/painel.css">
+  <script defer src="/painel.js"></script>
+</head>
+<body data-origem="%ORIGEM%" data-modo="%MODO%">
+  <main>
+    <header>
+      <div>
+        <h1>Monitoramento de Talhões</h1>
+        <p id="origem"></p>
+      </div>
+      <nav aria-label="Visualização">
+        <a href="/" id="painel">Painel</a>
+        <a href="/mobile" id="mobile">Visão móvel</a>
+      </nav>
+    </header>
+    <section aria-label="Histórico">
+      <div class="cabecalho">
+        <h2>Últimas janelas</h2>
+        <button type="button" id="atualizar">Atualizar</button>
+      </div>
+      <p id="status" role="status">Consultando histórico…</p>
+      <div id="historico"></div>
+    </section>
+  </main>
+</body>
+</html>
